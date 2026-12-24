@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="fechado">
+<head>
+  <meta charset="utf-8">
+  <title>Feliz Natal, Anna</title>
+  <meta name="claude:search" content="Cartão de Natal animado em um único plano-sequência. A pessoa abre um envelope e desce a página: céu com neve, estrela, árvore com fotos nas bolinhas, trenó, presentes, porquinhos de pelúcia e uma carta. Ilustração de papel recortado e aquarela em tons de índigo, violeta e dourado.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+  <meta name="theme-color" content="#1a1640">
+  <meta name="format-detection" content="telephone=no, date=no">
+  <link rel="icon" href="fotos/mini/13.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&amp;family=Elsie+Swash+Caps:wght@400;900&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Altura que dá o comprimento do filme -->
+  <div id="rolo" aria-hidden="true"></div>
+
+  <!-- Réguas para medir a tela sem saltos no Safari -->
+  <div id="regua-svh" aria-hidden="true"></div>
+  <div id="regua-lvh" aria-hidden="true"></div>
+
+  <main id="palco">
+
+    <canvas id="tela" aria-hidden="true"></canvas>
+
+    <!-- Áreas de toque sobre a cena -->
+    <div id="toques"></div>
+
+    <!-- Céu: título e nomes -->
+    <header id="titulo">
+      <h1 id="titulo-texto"></h1>
+      <div id="nomes"></div>
+      <p id="natal"></p>
+    </header>
+
+    <p id="dica" class="dica" aria-live="polite"></p>
+
+    <!-- Tempo juntos -->
+    <section id="tempo" aria-label="Tempo juntos" hidden>
+      <p class="tempo-abre"></p>
+      <p class="tempo-data"></p>
+      <p class="tempo-hora" role="timer"></p>
+    </section>
+
+    <!-- Bilhete dos presentes -->
+    <aside id="bilhete" aria-live="polite" hidden>
+      <p></p>
+      <button type="button" class="fechar" aria-label="Fechar bilhete">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg>
+      </button>
+    </aside>
+
+    <!-- Carta final -->
+    <section id="carta" aria-label="Carta">
+      <div id="carta-envelope" aria-hidden="true">
+        <div class="ce-fundo"></div>
+        <div class="ce-frente"></div>
+        <div class="ce-aba"></div>
+        <div class="ce-selo"></div>
+      </div>
+      <div id="folha">
+        <div class="dobra dobra-1" aria-hidden="true"></div>
+        <div class="dobra dobra-2" aria-hidden="true"></div>
+        <div class="dobra dobra-3" aria-hidden="true"></div>
+        <div id="carta-texto"></div>
+      </div>
+    </section>
+
+    <!-- Despedida -->
+    <section id="final">
+      <figure class="polaroide" id="foto-final">
+        <img alt="">
+      </figure>
+      <div id="te-amo"></div>
+      <button type="button" id="de-novo">Ver de novo</button>
+    </section>
+
+    <!-- Abertura -->
+    <section id="abertura">
+      <div id="mesa" aria-hidden="true"></div>
+      <svg id="borda-aba" aria-hidden="true"><polyline/></svg>
+      <button type="button" id="envelope" disabled>
+        <span class="env-sombra"></span>
+        <span class="env-fundo"></span>
+        <span class="env-aba">
+          <span class="env-aba-fora"></span>
+          <span class="env-aba-dentro"></span>
+        </span>
+        <span class="polaroide" id="foto-abertura"><img alt=""></span>
+        <span class="env-frente"></span>
+        <span class="env-para"></span>
+        <span class="env-selo">
+          <span class="selo-metade selo-a"></span>
+          <span class="selo-metade selo-b"></span>
+        </span>
+      </button>
+      <p id="estado" role="status">Preparando o seu presente</p>
+      <div id="convite" aria-hidden="true">
+        <span>Deslize para descer</span>
+        <i></i>
+      </div>
+    </section>
+
+    <button type="button" id="som" aria-pressed="false" aria-label="Desligar a música" hidden>
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path class="som-corpo" d="M5 12.5h5l7-6v19l-7-6H5z"/>
+        <path class="som-onda" d="M21 11.5c2.6 2.4 2.6 6.6 0 9M24.4 8.4c4.6 4.2 4.6 11 0 15.2"/>
+        <path class="som-corte" d="M21.5 12.5l7 7M28.5 12.5l-7 7"/>
+      </svg>
+    </button>
+  </main>
+
+  <!-- Fotos ampliadas -->
+  <div id="galeria" role="dialog" aria-modal="true" aria-label="Fotos" hidden>
+    <div class="galeria-fundo"></div>
+    <div class="galeria-trilho"></div>
+    <button type="button" class="galeria-seta galeria-antes" aria-label="Foto anterior">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg>
+    </button>
+    <button type="button" class="galeria-seta galeria-depois" aria-label="Próxima foto">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg>
+    </button>
+    <button type="button" class="fechar" aria-label="Fechar foto">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg>
+    </button>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/MotionPathPlugin.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/DrawSVGPlugin.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/CustomEase.min.js"></script>
+  <script src="dados.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
