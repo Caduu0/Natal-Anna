@@ -3729,33 +3729,39 @@
     return reserva;
   }
 
-  // Carrega como blob para a placa de vídeo aceitar em qualquer hospedagem
-  async function carregarImagem(src) {
-    let url = src;
-    try {
-      const r = await fetch(src);
-      if (r.ok) {
-        url = URL.createObjectURL(await r.blob());
-      }
-    } catch (erro) {
-      url = src;
-    }
-    if (url === src) {
-      const copias = await carregarReserva();
-      url = copias[src.split("/").pop()] || src;
-    }
+  function abrirImagem(url) {
     return new Promise((ok, falha) => {
       const i = new Image();
       i.onload = () => ok(i);
-      i.onerror = () => {
-        if (i.src.startsWith("blob:")) {
-          i.src = src;
-        } else {
-          falha(new Error(src));
-        }
-      };
+      i.onerror = () => falha(new Error("Não abriu: " + url.slice(0, 60)));
       i.src = url;
     });
+  }
+
+  // A placa de vídeo só aceita imagens que a página pode ler
+  function podeLer(imagem) {
+    const x = criarTela(1, 1).getContext("2d");
+    x.drawImage(imagem, 0, 0, 1, 1);
+    try {
+      x.getImageData(0, 0, 1, 1);
+      return true;
+    } catch (erro) {
+      return false;
+    }
+  }
+
+  // Tenta o arquivo direto; se não servir, usa a cópia de reserva
+  async function carregarImagem(src) {
+    try {
+      const direta = await abrirImagem(src);
+      if (podeLer(direta)) {
+        return direta;
+      }
+    } catch (erro) {
+      // Segue para a reserva
+    }
+    const copias = await carregarReserva();
+    return abrirImagem(copias[src.split("/").pop()] || src);
   }
 
   async function carregarFotos(avancar) {
@@ -3777,7 +3783,6 @@
         const x = folhas[b.i < 25 ? 0 : 1].getContext("2d");
         const lugar = b.i % 25;
         x.drawImage(i, (lugar % 5) * 409 + 4, Math.floor(lugar / 5) * 409 + 4, 400, 400);
-        URL.revokeObjectURL(i.src);
       } catch (erro) {
         console.warn("Foto não carregou:", b.foto.arquivo);
       }
