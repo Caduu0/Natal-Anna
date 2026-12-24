@@ -728,9 +728,10 @@
     { tipo: "creme", corpo: "#f3e4d2", claro: "#fff6ea", sombra: "#d9bfa6", orelha: "#efcdb6", x: -76, z: 488, l: 62 },
     { tipo: "creme", corpo: "#efd3cb", claro: "#fdeae4", sombra: "#cfa39b", orelha: "#eab6ac", x: 75, z: 504, l: 63, vira: true },
     { tipo: "almofada", corpo: "#f6b4c1", claro: "#ffdbe2", sombra: "#dd8fa2", orelha: "#ee8fa6", x: 2, z: 474, l: 50 },
-    { tipo: "croche", corpo: "#f0a4b0", claro: "#fbccd3", sombra: "#d27f92", orelha: "#e58ca0", x: -42, z: 522, l: 40 },
+    { tipo: "croche", corpo: "#f0a4b0", claro: "#fbccd3", sombra: "#d27f92", orelha: "#e58ca0", x: -36, z: 522, l: 40 },
     { tipo: "olhudo", corpo: "#f5cdd3", claro: "#ffeef0", sombra: "#d3a2ae", orelha: "#f08d9b", x: 45, z: 522, l: 39 },
-    { tipo: "croche", corpo: "#f3b0ba", claro: "#fdd6db", sombra: "#d68a9b", orelha: "#e996a8", x: 18, z: 540, l: 28 }
+    { tipo: "croche", corpo: "#f3b0ba", claro: "#fdd6db", sombra: "#d68a9b", orelha: "#e996a8", x: 18, z: 540, l: 28 },
+    { tipo: "pao", corpo: "#fac3d0", claro: "#fff4f2", sombra: "#e39bb0", orelha: "#ee3d8c", x: -66, z: 546, l: 42, meio: 0.42 }
   ];
 
   const TINTA = "#1c0f2a";
@@ -930,6 +931,55 @@
     pelinhos(x, 140, 6, 0.16);
   }
 
+  // O gordinho deitado: largo, costas brancas, orelhas e focinho pink
+  function desenharPao(x, p, fechado) {
+    const lilas = "#c65fae";
+    // Costas brancas aparecendo por trás
+    recorte(x, "M140 128C214 126 270 168 270 228 270 282 226 306 140 306 54 306 10 282 10 228 10 168 66 126 140 128Z", p.claro, { sombra: 7 });
+    // Orelhas redondas, dobradas, com avesso branco
+    [1, -1].forEach((lado) => {
+      x.save();
+      x.translate(140 - lado * 84, 146);
+      x.scale(lado, 1);
+      x.rotate(-0.3);
+      recorte(x, "M-27 14C-40-18-32-50-4-54 24-58 40-30 28 14Z", p.claro, { sombra: 5 });
+      recorte(x, "M-21 16C-32-12-25-40-3-44 19-47 33-24 23 16Z", p.orelha, { sombra: 0, luz: 0.2 });
+      x.strokeStyle = "rgba(150,14,80,0.5)";
+      x.lineWidth = 3;
+      x.stroke(new Path2D("M4-42C-2-28 2-16 10-10M-20-2C-8 4 8 4 20 0"));
+      x.restore();
+    });
+    // Patinhas de dois dedos
+    [[62, 0.16], [218, -0.16]].forEach((pata) => {
+      x.save();
+      x.translate(pata[0], 300);
+      x.rotate(pata[1]);
+      recorte(x, "M-22-16H22C28 0 30 14 22 22 14 29 4 24 0 12-4 24-14 29-22 22-30 14-28 0-22-16Z", p.corpo, { sombra: 5, luz: 0.5 });
+      x.restore();
+    });
+    // Rosto
+    recorte(x, "M140 138C208 136 260 174 260 230 260 280 218 300 140 300 62 300 20 280 20 230 20 174 72 136 140 138Z", p.corpo, { sombra: 4, luz: 0.55 });
+    x.strokeStyle = p.sombra;
+    x.lineWidth = 2.4;
+    x.stroke(new Path2D("M140 140V174"));
+    pelinhos(x, 160, 6, 0.18);
+    // Bochechas bordadas
+    x.fillStyle = lilas;
+    x.fill(elipse(66, 240, 11, 6.5, 0.12));
+    x.fill(elipse(214, 240, 11, 6.5, -0.12));
+    // Focinho com bordado lilás em volta
+    recorte(x, elipse(140, 232, 43, 31), lilas, { sombra: 4, luz: 0.4 });
+    recorte(x, elipse(140, 232, 37, 25), p.orelha, { sombra: 0, luz: 0.2 });
+    x.fillStyle = TINTA;
+    x.fill(elipse(128, 231, 3.6, 5));
+    x.fill(elipse(152, 231, 3.6, 5));
+    // Sobrancelhas e sorriso
+    x.strokeStyle = TINTA;
+    x.lineWidth = 4.4;
+    x.stroke(new Path2D("M85 173C91 166 100 165 106 169M195 173C189 166 180 165 174 169M126 272C133 281 147 281 154 272"));
+    desenharOlhos(x, [96, 184], 199, 11.5, fechado);
+  }
+
   function desenharPorco(x, p, fechado) {
     x.save();
     if (p.vira) {
@@ -940,10 +990,15 @@
       creme: desenharCreme,
       croche: desenharCroche,
       olhudo: desenharOlhudo,
-      almofada: desenharAlmofada
+      almofada: desenharAlmofada,
+      pao: desenharPao
     };
     desenhos[p.tipo](x, p, fechado);
     x.restore();
+    if (p.tipo === "pao") {
+      desenharGorro(x, 140, 138, 0.64);
+      return;
+    }
     desenharGorro(x, 140, p.tipo === "croche" ? 86 : 84, p.tipo === "creme" ? 0.74 : 0.84);
   }
 
@@ -2383,7 +2438,7 @@
         const olhos = relogio % (3.1 + it.i * 0.7) < 0.13 ? "pisca" : "porco";
         por(S[(p.feliz ? "pisca" : olhos) + it.i], P.x, P.y - p.y * e, l * p.sx, l * 1.2 * p.sy * respira, p.rot, 1, 1, 1, v, 0, 0.5, 0.97);
         p.px = P.x;
-        p.py = P.y - l * 0.62;
+        p.py = P.y - l * (p.meio || 0.62);
         p.pr = l * 0.55;
         continue;
       }
